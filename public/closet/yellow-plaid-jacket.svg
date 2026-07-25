@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="560" viewBox="0 0 520 560">
+  <defs>
+    <pattern id="plaid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <rect width="60" height="60" fill="#f4d03f"/>
+      <rect width="60" height="14" fill="#e6b800"/>
+      <rect width="14" height="60" fill="#e6b800"/>
+      <rect x="0" y="0" width="60" height="4" fill="#2b2b2b"/>
+      <rect x="0" y="0" width="4" height="60" fill="#2b2b2b"/>
+      <rect x="30" y="0" width="2" height="60" fill="#7a5c00"/>
+      <rect x="0" y="30" width="60" height="2" fill="#7a5c00"/>
+    </pattern>
+  </defs>
+  <!-- collar + blazer body -->
+  <path d="M120 70 L200 40 L260 90 L320 40 L400 70
+           L470 150 L430 200 L420 520 L100 520 L90 200 L50 150 Z"
+        fill="url(#plaid)" stroke="#2b2b2b" stroke-width="6" stroke-linejoin="round"/>
+  <!-- lapels -->
+  <path d="M200 40 L260 90 L235 250 L200 120 Z" fill="#f4d03f" stroke="#2b2b2b" stroke-width="5"/>
+  <path d="M320 40 L260 90 L285 250 L320 120 Z" fill="#f4d03f" stroke="#2b2b2b" stroke-width="5"/>
+  <!-- buttons -->
+  <circle cx="260" cy="300" r="9" fill="#2b2b2b"/>
+  <circle cx="260" cy="360" r="9" fill="#2b2b2b"/>
+  <circle cx="260" cy="420" r="9" fill="#2b2b2b"/>
+</svg>
