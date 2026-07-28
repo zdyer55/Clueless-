@@ -28,7 +28,13 @@ fetch('/api/config')
     const b = $('modeBanner');
     b.hidden = false;
     if (cfg.mode === 'live') {
-      b.textContent = '✨ Live AI try-on is ON (FASHN)';
+      let txt = '✨ Live AI try-on is ON (FASHN)';
+      const g = cfg.guard;
+      if (g && typeof g.remainingToday === 'number') {
+        txt += ` — ${g.remainingToday}/${g.maxPerDay} left today`;
+        if (typeof g.creditsRemaining === 'number') txt += ` · ${g.creditsRemaining} credits`;
+      }
+      b.textContent = txt;
       b.classList.add('live');
     } else {
       b.textContent = '🧪 Demo mode — add a FASHN API key for photoreal try-on';
@@ -131,7 +137,7 @@ async function runTryOn() {
     const res = await fetch('/api/tryon', { method: 'POST', body: form });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Try-on failed.');
-    showResult(data.image, data.mode);
+    showResult(data.image, data.mode, data.notice);
   } catch (err) {
     showError(err.message || String(err));
   } finally {
@@ -159,12 +165,15 @@ function showLoading(on) {
   }
 }
 
-function showResult(dataUrl, mode) {
+function showResult(dataUrl, mode, notice) {
   const img = $('resultImage');
   img.src = dataUrl;
   $('resultFigure').hidden = false;
-  $('resultCaption').textContent =
+  let caption =
     mode === 'live' ? 'Fresh off the AI runway 💅' : 'Demo preview — add an API key for the real thing';
+  // A notice means the credit guard fell back to the mock this time.
+  if (notice) caption = '🛡️ ' + notice + ' Showing a demo preview.';
+  $('resultCaption').textContent = caption;
   $('resultPlaceholder').hidden = true;
   $('downloadLink').href = dataUrl;
   $('resultActions').hidden = false;

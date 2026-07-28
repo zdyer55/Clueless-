@@ -47,17 +47,59 @@ npm start          # -> http://localhost:3000
 
 Change the port with `PORT=4000 npm start`.
 
-Run the smoke test:
+Run the tests (mock engine + credit guard):
 
 ```bash
 npm test
 ```
 
+## ☁️ Deploying to Render
+
+This repo ships a [`render.yaml`](render.yaml) blueprint.
+
+1. Push to GitHub (already done if you're reading this on a branch).
+2. In Render: **New +** → **Blueprint** → pick this repo. Render reads
+   `render.yaml` and creates the web service (build `npm install`, start
+   `npm start`, health check `/healthz`).
+3. Open the service's **Environment** tab and set **`FASHN_API_KEY`** to your
+   real key. Until you do, the site runs safely in demo/mock mode.
+4. (Optional) Tune the credit-guard env vars in the same tab — see below.
+
+> This is a long-running Express server (native `sharp` + 5–8s result polling),
+> so it belongs on an always-on host like Render — **not** serverless. The
+> in-memory guard counters assume a single instance; if you scale to multiple
+> instances, move the counters to a shared store (e.g. Redis).
+>
+> Render's **free** plan cold-starts after inactivity (state resets on wake,
+> which just means the daily counter resets early — harmless). Use the
+> **starter** plan for an always-on instance.
+
+## 🛡️ Credit guard — don't blow your FASHN budget
+
+Every **live** (credit-spending) try-on passes through a guard
+([`lib/guard.js`](lib/guard.js)) before any API call. Layers, in order:
+
+| Env var | Default | What it does |
+| --- | --- | --- |
+| `TRYON_DISABLE_LIVE` | `false` | **Kill switch** — `true` forces demo mode, stopping all spend without a redeploy. |
+| `MAX_CONCURRENT_TRYONS` | `2` | Caps simultaneous live generations. |
+| `MAX_TRYONS_PER_DAY` | `50` | Global cap per UTC day across all visitors. |
+| `MAX_TRYONS_PER_IP_PER_HOUR` | `8` | Stops one visitor draining the budget. |
+| `MIN_CREDITS_RESERVE` | `3` | Checks `GET /v1/credits` and stops before the balance dips below this. |
+| `GUARD_FALLBACK_TO_MOCK` | `true` | On a limit hit: `true` = quietly show the demo preview; `false` = HTTP 429. |
+
+When a limit trips with fallback on, the user still gets a result (the local
+mock) plus a short notice explaining why — the site never hard-fails. The live
+banner also shows **remaining-today** and your **live credit balance**, and
+failed API calls refund the day's counter so a provider hiccup doesn't eat your
+quota.
+
 ## 🏗️ How it's built
 
 ```
 server.js            Express server: static hosting + /api/tryon + /api/config
-lib/tryon.js         Try-on engine — real FASHN call OR local mock composite
+lib/tryon.js         Try-on engine — real FASHN call OR local mock composite; credits check
+lib/guard.js         Credit guard — caps, rate limits, low-balance floor, kill switch
 lib/env.js           Zero-dependency .env loader
 public/              Frontend (vanilla JS, no build step)
   index.html
@@ -65,6 +107,8 @@ public/              Frontend (vanilla JS, no build step)
   app.js
   closet/*.svg       Preset garments shown in the closet rail
 test/smoke.test.js   Verifies the mock engine returns a valid image
+test/guard.test.js   Verifies the credit-guard caps, resets, and refunds
+render.yaml          Render deploy blueprint
 ```
 
 - **No build step, no framework** on the frontend — just HTML/CSS/JS.

@@ -5,12 +5,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from './lib/env.js';
 import { runTryOn, currentMode } from './lib/tryon.js';
+import { preflight, guardStatus } from './lib/guard.js';
 
 loadEnv();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Trust the platform's proxy so req.ip reflects the real client (needed for the
+// per-IP guard behind Render/Railway/Fly/etc.).
+app.set('trust proxy', true);
 
 // Uploads live in memory; we never persist user photos to disk.
 const upload = multer({
@@ -26,10 +31,13 @@ const closetDir = path.join(__dirname, 'public', 'closet');
 
 // Report which try-on mode is active so the UI can show a banner.
 app.get('/api/config', (_req, res) => {
+  const mode = currentMode();
   res.json({
-    mode: currentMode(),
+    mode,
     provider: 'FASHN',
     providerUrl: 'https://fashn.ai/products/api',
+    // Only expose guard limits when live — the mock has no budget to protect.
+    guard: mode === 'live' ? guardStatus() : null,
   });
 });
 
@@ -64,8 +72,32 @@ app.post(
           .json({ error: 'Pick an outfit — upload one or choose from the closet.' });
       }
 
-      const result = await runTryOn(personFile.buffer, garmentBuf);
-      res.json({ image: result.dataUrl, mode: result.mode });
+      // Credit guard: only relevant when we'd otherwise spend real credits.
+      let forceMock = false;
+      let notice;
+      let release = () => {};
+      if (currentMode() === 'live') {
+        const decision = await preflight(req.ip || 'unknown');
+        if (decision.deny) {
+          if (decision.retryAfter) res.set('Retry-After', String(decision.retryAfter));
+          return res.status(decision.status || 429).json({ error: decision.reason });
+        }
+        if (decision.mode === 'mock') {
+          forceMock = true; // guard tripped -> graceful demo fallback
+          notice = decision.reason;
+        }
+        release = decision.release;
+      }
+
+      let result;
+      try {
+        result = await runTryOn(personFile.buffer, garmentBuf, { forceMock });
+        release();
+      } catch (err) {
+        release({ failed: true }); // don't burn the daily quota on a failed call
+        throw err;
+      }
+      res.json({ image: result.dataUrl, mode: result.mode, notice });
     } catch (err) {
       console.error('[tryon] error:', err);
       res.status(502).json({
