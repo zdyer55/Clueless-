@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="480" viewBox="0 0 520 480">
+  <path d="M160 60 L210 40 Q260 70 310 40 L360 60
+           L470 130 L420 190 L400 460 L120 460 L100 190 L50 130 Z"
+        fill="#fdfdfd" stroke="#d0d0d0" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M210 40 Q260 70 310 40 Q260 105 210 40 Z" fill="#eaeaea" stroke="#d0d0d0" stroke-width="4"/>
+  <ellipse cx="260" cy="250" rx="70" ry="70" fill="#f2b2c6" opacity="0.85"/>
+  <text x="260" y="262" text-anchor="middle" font-family="Georgia, serif"
+        font-size="34" font-style="italic" fill="#7a2148">as if!</text>
+</svg>

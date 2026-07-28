@@ -1,0 +1,21 @@
+{
+  "name": "clueless-virtual-closet",
+  "version": "1.0.0",
+  "description": "A Clueless-inspired virtual try-on website. Upload your photo, pick an outfit, and see it on you.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/smoke.test.js && node test/guard.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.2.0",
+    "sharp": "^0.35.3"
+  },
+  "license": "MIT"
+}

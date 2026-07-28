@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cher's Closet — Virtual Try-On</title>
+  <meta name="description" content="A Clueless-inspired virtual dressing room. Upload your photo, pick an outfit, and see it on you." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9B%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="plaid-frame">
+    <header class="hero">
+      <p class="kicker">Ugh, as if you'd wear that.</p>
+      <h1>Cher's Closet</h1>
+      <p class="subtitle">The totally computerized virtual dressing room. Upload a pic, pick a look, and see it on <em>you</em>.</p>
+      <div id="modeBanner" class="mode-banner" hidden></div>
+    </header>
+
+    <main class="closet">
+      <!-- STEP 1 -->
+      <section class="card step" id="step-photo">
+        <div class="step-num">1</div>
+        <h2>Your photo</h2>
+        <p class="hint">A clear, head-to-hip shot works best. Nothing leaves your browser except to generate the look.</p>
+        <label class="dropzone" id="personDrop">
+          <input type="file" id="personInput" accept="image/*" hidden />
+          <div class="dz-empty">
+            <span class="dz-icon">📸</span>
+            <span class="dz-text">Click or drop your photo</span>
+          </div>
+          <img class="dz-preview" id="personPreview" alt="Your photo preview" hidden />
+        </label>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="card step" id="step-outfit">
+        <div class="step-num">2</div>
+        <h2>The outfit</h2>
+        <p class="hint">Raid the closet below, or upload a garment photo of your own.</p>
+
+        <div class="closet-rail" id="closetRail" role="listbox" aria-label="Closet"></div>
+
+        <label class="dropzone slim" id="garmentDrop">
+          <input type="file" id="garmentInput" accept="image/*" hidden />
+          <div class="dz-empty">
+            <span class="dz-icon">👗</span>
+            <span class="dz-text">…or upload your own garment</span>
+          </div>
+          <img class="dz-preview" id="garmentPreview" alt="Garment preview" hidden />
+        </label>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="card step" id="step-result">
+        <div class="step-num">3</div>
+        <h2>The reveal</h2>
+        <button id="tryButton" class="try-btn" disabled>
+          <span class="btn-label">As if! Try it on</span>
+        </button>
+        <div class="result" id="resultArea">
+          <div class="result-placeholder" id="resultPlaceholder">
+            <span class="spin-hanger">🧥</span>
+            <p>Your look shows up here.</p>
+          </div>
+          <div class="result-loading" id="resultLoading" hidden>
+            <div class="loader"></div>
+            <p id="loadingMsg">Rolling through the racks…</p>
+          </div>
+          <figure class="result-figure" id="resultFigure" hidden>
+            <img id="resultImage" alt="You wearing the selected outfit" />
+            <figcaption id="resultCaption"></figcaption>
+          </figure>
+          <p class="error-msg" id="errorMsg" hidden></p>
+        </div>
+        <div class="result-actions" id="resultActions" hidden>
+          <a id="downloadLink" class="ghost-btn" download="my-look.jpg">⬇ Save the look</a>
+          <button id="againBtn" class="ghost-btn">↻ Try another</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Made with 💛 &amp; a scrunchie. Real AI try-on powered by
+        <a href="https://fashn.ai/products/api" target="_blank" rel="noreferrer">FASHN</a>
+        when you add a key.</p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

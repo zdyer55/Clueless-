@@ -1,0 +1,37 @@
+# Render blueprint — deploy with one click via "New +" -> "Blueprint" and point
+# it at this repo, or let an existing Render service auto-deploy from the branch.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: chers-closet
+    runtime: node
+    plan: free # bump to "starter" for an always-on instance (no cold starts)
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      # Node version (keep in sync with .node-version / package.json engines).
+      - key: NODE_VERSION
+        value: "22"
+
+      # --- Provider key (SECRET) -----------------------------------------
+      # Left unset here on purpose. Add your FASHN key in the Render dashboard
+      # (Environment tab). While it's blank the app runs in safe demo/mock mode.
+      - key: FASHN_API_KEY
+        sync: false
+
+      # --- Credit guard (safe defaults; tune in the dashboard) ------------
+      - key: TRYON_DISABLE_LIVE
+        value: "false" # flip to "true" to instantly stop all credit spend
+      - key: MAX_TRYONS_PER_DAY
+        value: "50"
+      - key: MAX_TRYONS_PER_IP_PER_HOUR
+        value: "8"
+      - key: MAX_CONCURRENT_TRYONS
+        value: "2"
+      - key: MIN_CREDITS_RESERVE
+        value: "3"
+      - key: GUARD_FALLBACK_TO_MOCK
+        value: "true"
